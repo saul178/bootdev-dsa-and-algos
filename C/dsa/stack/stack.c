@@ -10,12 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct Stack {
-  int *items;
-  size_t count;
-  size_t capacity;
-  pthread_mutex_t lock;
-};
+struct Stack;
 
 Stack *stack_create(size_t initial_capacity) {
   Stack *new_stack = malloc(sizeof(*new_stack));

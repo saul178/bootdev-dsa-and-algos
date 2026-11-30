@@ -10,6 +10,13 @@
 // pthread_mutex_t lock; to make the stack concurrent safe.
 typedef struct Stack Stack;
 
+struct Stack {
+  int *items;
+  size_t count;
+  size_t capacity;
+  pthread_mutex_t lock;
+};
+
 // create a new stack returns null on failure
 Stack *stack_create(size_t initial_capacity);
 
