@@ -1,11 +1,13 @@
 #include "stack.h"
 #include <errno.h>
 #include <iso646.h>
+#include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define MAX_THREADS 10
 #define CHECK(cond)                                                            \
   do {                                                                         \
     if (!(cond)) {                                                             \
@@ -172,14 +174,45 @@ static void test_stack_lifo_ops(void) {
 }
 
 // TODO: final test is to do concurrency test
-static void test_stack_concurrency(void) {}
-
-int main(void) {
+static void *test_stack_concurrency(void *arg) {
   RUN_TEST(test_stack_is_created_and_destroyed);
   RUN_TEST(test_impossible_capacity);
   RUN_TEST(test_push_ops);
   RUN_TEST(test_stack_cap_doubles);
   RUN_TEST(test_peek_doesnt_mutate);
   RUN_TEST(test_stack_lifo_ops);
+  return NULL;
+}
+
+static int init_stack_threads(void) {
+  pthread_t threads[MAX_THREADS];
+  int thread_args[MAX_THREADS];
+  int rc;
+
+  for (size_t i = 0; i < MAX_THREADS; ++i) {
+    thread_args[i] = i;
+    rc = pthread_create(&threads[i], NULL, test_stack_concurrency,
+                        (void *)&thread_args[i]);
+    if (rc) {
+      errno = 0;
+      fprintf(stderr, "[ERROR] unable to create thread, %d : %s\n", errno,
+              strerror(errno));
+      return errno;
+    }
+  }
+
+  for (size_t i = 0; i < MAX_THREADS; ++i) {
+    pthread_join(threads[i], NULL);
+  }
+  return rc;
+}
+
+int main(void) {
+  errno = 0;
+  int err = init_stack_threads();
+  if (err) {
+    fprintf(stderr, "[ERROR] %d : %s\n", errno, strerror(errno));
+    return err;
+  }
   return 0;
 }
