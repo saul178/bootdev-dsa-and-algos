@@ -74,3 +74,4 @@ dist/
 *.d
 *.dSYM/
 core
+vgcore.*
