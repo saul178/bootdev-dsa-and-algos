@@ -56,7 +56,6 @@ void stack_destroy(Stack *s) {
 
   int err = pthread_mutex_destroy(&s->lock);
   assert(err == 0);
-  // (void)err;
 
   free(s->items);
   free(s);

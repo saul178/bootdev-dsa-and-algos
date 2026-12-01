@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #define CHECK(cond)                                                            \
   do {                                                                         \
@@ -70,11 +71,12 @@ static void test_push_ops(void) {
   size_t initial_cap = 10;
   int items[] = {13, 4, 12, 4, 20, 69};
   size_t items_len = sizeof(items) / sizeof(items[0]);
+
   Stack *s = stack_create(initial_cap);
   CHECK(s != NULL);
   for (size_t i = 0; i < items_len; ++i) {
-    bool err = stack_push(s, items[i]);
-    CHECK(err != false);
+    bool ok = stack_push(s, items[i]);
+    CHECK(ok != false);
   }
 
   // check all items exist from top down
@@ -93,8 +95,8 @@ static void test_stack_cap_doubles(void) {
   Stack *s = stack_create(initial_cap);
   CHECK(s != NULL);
   for (size_t i = 0; i < doubled_cap; ++i) {
-    bool err = stack_push(s, i * 2);
-    CHECK(err != false);
+    bool ok = stack_push(s, (int)i * 2);
+    CHECK(ok != false);
   }
 
   // add an extra item to see if capacity doubles
@@ -106,13 +108,78 @@ static void test_stack_cap_doubles(void) {
   stack_destroy(s);
 }
 
-// test that it follows LI/FO structure
 // test peek doesnt mutate the top value in the stack
+static void test_peek_doesnt_mutate(void) {
+  int items[] = {10, 9, 5, 4, 3};
+  size_t items_len = sizeof(items) / sizeof(items[0]);
+
+  Stack *s = stack_create(items_len);
+  CHECK(s != NULL);
+  for (size_t i = 0; i < items_len; ++i) {
+    bool ok = stack_push(s, items[i]);
+    CHECK(ok);
+  }
+
+  int peeked;
+  bool ok = stack_peek(s, &peeked);
+  CHECK(ok);
+
+  // check that the peeked value wasnt mutated from the items array
+  CHECK(peeked == s->items[s->count - 1]);
+  stack_destroy(s);
+}
+
+static void test_stack_lifo_ops(void) {
+  int items[] = {69, 420, 67, 3, 2, 1};
+  size_t items_len = sizeof(items) / sizeof(items[0]);
+  Stack *s = stack_create(items_len);
+  CHECK(s != NULL);
+
+  // pop on empty should return false for error.
+  int popped;
+  bool ok = stack_pop(s, &popped);
+  CHECK(!ok);
+
+  // push items to stack
+  for (size_t i = 0; i < items_len; ++i) {
+    bool push = stack_push(s, items[i]);
+    CHECK(push);
+  }
+
+  // pop out 3 items then check if they were actually popped
+  for (size_t i = 0; i < 3; ++i) {
+    bool pop_3 = stack_pop(s, &popped);
+    CHECK(pop_3);
+    CHECK(items[(items_len - i) - 1] == popped);
+  }
+
+  // check if items were popped correctly and peek returns the most recent top
+  // item
+  int peeked;
+  bool peek = stack_peek(s, &peeked);
+  CHECK(peek);
+  CHECK(s->items[s->count - 1] == peeked);
+
+  // flush out the rest of the items and make stack empty.
+  for (size_t i = s->count; i-- > 0;) {
+    bool pop_all = stack_pop(s, &popped);
+    CHECK(pop_all);
+    CHECK(items[s->count] == popped);
+  }
+
+  CHECK(stack_is_empty(s) && stack_size(s) == 0);
+  stack_destroy(s);
+}
+
+// TODO: final test is to do concurrency test
+static void test_stack_concurrency(void) {}
 
 int main(void) {
   RUN_TEST(test_stack_is_created_and_destroyed);
   RUN_TEST(test_impossible_capacity);
   RUN_TEST(test_push_ops);
   RUN_TEST(test_stack_cap_doubles);
+  RUN_TEST(test_peek_doesnt_mutate);
+  RUN_TEST(test_stack_lifo_ops);
   return 0;
 }
