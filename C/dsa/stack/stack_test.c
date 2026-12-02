@@ -2,26 +2,38 @@
 #include <errno.h>
 #include <iso646.h>
 #include <pthread.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define MAX_THREADS 10
+#define NTHREADS 8
+#define PER_THREAD 10000
+#define TOTAL (NTHREADS * PER_THREAD)
+
+static atomic_int fails;
+
 #define CHECK(cond)                                                            \
   do {                                                                         \
     if (!(cond)) {                                                             \
       fprintf(stderr, "FAIL %s: @line %d: \"%s\"\n", __FILE__, __LINE__,       \
               #cond);                                                          \
+      atomic_fetch_add(&fails, 1);                                             \
     }                                                                          \
-  } while (0);
+  } while (0)
 
 #define RUN_TEST(fn)                                                           \
   do {                                                                         \
+    int before = atomic_load(&fails);                                          \
     fprintf(stderr, "RUN %s\n", #fn);                                          \
     fn();                                                                      \
-    fprintf(stderr, "PASS %s\n", #fn);                                         \
-  } while (0);
+    if (atomic_load(&fails) == before)                                         \
+      fprintf(stderr, "PASS %s\n", #fn);                                       \
+    else                                                                       \
+      fprintf(stderr, "FAIL %s\n", #fn);                                       \
+  } while (0)
+;
 
 struct Stack;
 
@@ -127,7 +139,7 @@ static void test_peek_doesnt_mutate(void) {
   CHECK(ok);
 
   // check that the peeked value wasnt mutated from the items array
-  CHECK(peeked == s->items[s->count - 1]);
+  CHECK(peeked == items[items_len - 1] && peeked == s->items[s->count - 1]);
   stack_destroy(s);
 }
 
@@ -174,45 +186,99 @@ static void test_stack_lifo_ops(void) {
 }
 
 // TODO: final test is to do concurrency test
-static void *test_stack_concurrency(void *arg) {
+typedef struct {
+  Stack *s;
+  int id;
+} Arg;
+
+static pthread_barrier_t start_line;
+
+static void *pusher(void *p) {
+  Arg *a = p;
+  pthread_barrier_wait(&start_line);
+  for (int i = 0; i < PER_THREAD; ++i) {
+    CHECK(stack_push(a->s, a->id * PER_THREAD + i));
+  }
+  return NULL;
+}
+
+static void test_stack_concurrency(void) {
+  Stack *s = stack_create(1);
+  CHECK(s != NULL);
+
+  pthread_barrier_init(&start_line, NULL, NTHREADS);
+  pthread_t thread[NTHREADS];
+  Arg args[NTHREADS];
+  for (int i = 0; i < NTHREADS; ++i) {
+    args[i] = (Arg){s, i};
+    CHECK(pthread_create(&thread[i], NULL, pusher, &args[i]) == 0);
+  }
+
+  for (int i = 0; i < NTHREADS; ++i) {
+    pthread_join(thread[i], NULL);
+  }
+
+  CHECK(stack_size(s) == (size_t)TOTAL);
+  pthread_barrier_destroy(&start_line);
+  stack_destroy(s);
+}
+
+static atomic_int seen[TOTAL];
+
+static void *push_pop_worker(void *p) {
+  Arg *a = p;
+  pthread_barrier_wait(&start_line);
+  for (int i = 0; i < PER_THREAD; ++i) {
+    CHECK(stack_push(a->s, a->id * PER_THREAD + i));
+
+    int popped = -1;
+    bool ok = stack_pop(a->s, &popped);
+    CHECK(ok);
+
+    if (popped >= 0 && popped < TOTAL) {
+      atomic_fetch_add(&seen[popped], 1);
+    } else {
+      CHECK(!"popped a value that was never pushed");
+    }
+  }
+  return NULL;
+}
+
+static void test_stack_lifo_concurrency(void) {
+  Stack *s = stack_create(1);
+  CHECK(s != NULL);
+
+  pthread_barrier_init(&start_line, NULL, NTHREADS);
+  pthread_t thread[NTHREADS];
+  Arg args[NTHREADS];
+
+  for (int i = 0; i < NTHREADS; ++i) {
+    args[i] = (Arg){s, i};
+    CHECK(pthread_create(&thread[i], NULL, push_pop_worker, &args[i]) == 0);
+  }
+
+  for (int i = 0; i < NTHREADS; ++i) {
+    pthread_join(thread[i], NULL);
+  }
+
+  CHECK(stack_is_empty(s));
+  CHECK(stack_size(s) == 0);
+  for (int v = 0; v < TOTAL; ++v) {
+    CHECK(atomic_load(&seen[v]) == 1);
+  }
+
+  pthread_barrier_destroy(&start_line);
+  stack_destroy(s);
+}
+
+int main(void) {
   RUN_TEST(test_stack_is_created_and_destroyed);
   RUN_TEST(test_impossible_capacity);
   RUN_TEST(test_push_ops);
   RUN_TEST(test_stack_cap_doubles);
   RUN_TEST(test_peek_doesnt_mutate);
   RUN_TEST(test_stack_lifo_ops);
-  return NULL;
-}
-
-static int init_stack_threads(void) {
-  pthread_t threads[MAX_THREADS];
-  int thread_args[MAX_THREADS];
-  int rc;
-
-  for (size_t i = 0; i < MAX_THREADS; ++i) {
-    thread_args[i] = i;
-    rc = pthread_create(&threads[i], NULL, test_stack_concurrency,
-                        (void *)&thread_args[i]);
-    if (rc) {
-      errno = 0;
-      fprintf(stderr, "[ERROR] unable to create thread, %d : %s\n", errno,
-              strerror(errno));
-      return errno;
-    }
-  }
-
-  for (size_t i = 0; i < MAX_THREADS; ++i) {
-    pthread_join(threads[i], NULL);
-  }
-  return rc;
-}
-
-int main(void) {
-  errno = 0;
-  int err = init_stack_threads();
-  if (err) {
-    fprintf(stderr, "[ERROR] %d : %s\n", errno, strerror(errno));
-    return err;
-  }
-  return 0;
+  RUN_TEST(test_stack_concurrency);
+  RUN_TEST(test_stack_lifo_concurrency);
+  return atomic_load(&fails) == 0 ? 0 : 1;
 }
