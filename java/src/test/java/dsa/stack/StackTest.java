@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 public class StackTest {
@@ -43,6 +44,7 @@ public class StackTest {
 	private static final int PUSHES_PER_THREAD = 10000;
 
 	@Test
+	@RepeatedTest(50)
 	void concurrentPushesAreNotLost() {
 		Stack<Integer> stack = new Stack<>();
 
@@ -54,7 +56,7 @@ public class StackTest {
 
 		for (int t = 0; t < THREADS; ++t) {
 			final int threadID = t;
-			pool.submit((Runnable) () -> {
+			pool.submit(() -> {
 				try {
 					startGate.await();
 
@@ -73,22 +75,22 @@ public class StackTest {
 
 		try {
 			startGate.countDown();
-			doneGate.await();
-			pool.shutdown();
-			pool.awaitTermination(10, TimeUnit.SECONDS);
+			assertTrue(doneGate.await(30, TimeUnit.SECONDS), "workers did not finish, possible deadlock");
 
 		} catch (InterruptedException e) {
-			// how to handle this error?
 			Thread.currentThread().interrupt();
 			fail("Test interrupted while waiting for workers", e);
+		} finally {
+			pool.shutdown();
+		}
+
+		Throwable err = firstError.get();
+		if (err != null) {
+			err.printStackTrace();
+			fail("worker thread threw: " + err);
 		}
 
 		int expected = THREADS * PUSHES_PER_THREAD;
-		int actual = stack.size();
-		if (firstError.get() != null) {
-			System.out.println("Expected size: " + expected + ", actual: " + actual);
-		}
-
-		System.out.println(actual == expected ? "PASS" : "FAIL: lost updates - push isnt atomic");
+		assertEquals(expected, stack.size(), "lost updates - push isn't atomic");
 	}
 }

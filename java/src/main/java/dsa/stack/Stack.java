@@ -14,7 +14,6 @@ class Stack<T> {
 		this.mu = new ReentrantLock();
 	}
 
-
 	public boolean isEmpty() {
 		mu.lock();
 		try {
