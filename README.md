@@ -1,5 +1,6 @@
 # The beginning of dsa and algorithms course in boot.dev
-> [!NOTE] the goal ultimately is to get better at C and just problem solving with it.
+> [!NOTE]
+> the goal ultimately is to get better at C and just problem solving with it.
 - [x] Intro
 - [x] Math
 - [x] Big O Analysis
