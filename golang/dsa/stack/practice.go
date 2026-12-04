@@ -1,6 +1,9 @@
 package stack
 
-import "strconv"
+import (
+	"fmt"
+	"strconv"
+)
 
 func isValid(s string) bool {
 	stack := NewStack[rune]()
@@ -46,7 +49,7 @@ func evalRPN(tokens []string) int {
 		case "/":
 			b, _ := s.Pop()
 			a, _ := s.Pop()
-			s.Push(b / a)
+			s.Push(a / b)
 		default:
 			num, _ := strconv.Atoi(t)
 			s.Push(num)
