@@ -161,12 +161,12 @@ func TestEvalRPN(t *testing.T) {
 		expected int
 	}{
 		{
-			name: "normal RPN ops",
+			name:     "normal RPN ops",
 			input:    []string{"1", "2", "+", "3", "*", "4", "-"},
 			expected: 5,
 		},
 		{
-			name: "division ops",
+			name:     "division ops",
 			input:    []string{"4", "13", "5", "/", "+"},
 			expected: 6,
 		},

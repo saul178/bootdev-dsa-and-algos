@@ -37,7 +37,7 @@ func evalRPN(tokens []string) int {
 		case "+":
 			b, _ := s.Pop()
 			a, _ := s.Pop()
-			s.Push(b + a)
+			s.Push(a + b)
 		case "-":
 			b, _ := s.Pop()
 			a, _ := s.Pop()
