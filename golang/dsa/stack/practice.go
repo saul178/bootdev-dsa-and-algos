@@ -1,5 +1,7 @@
 package stack
 
+import "strconv"
+
 func isValid(s string) bool {
 	stack := NewStack[rune]()
 
@@ -22,6 +24,38 @@ func isValid(s string) bool {
 		}
 	}
 	return stack.IsEmpty()
+}
+
+func evalRPN(tokens []string) int {
+	s := NewStack[int]()
+
+	for _, t := range tokens {
+		switch t {
+		case "+":
+			b, _ := s.Pop()
+			a, _ := s.Pop()
+			s.Push(b + a)
+		case "-":
+			b, _ := s.Pop()
+			a, _ := s.Pop()
+			s.Push(a - b)
+		case "*":
+			b, _ := s.Pop()
+			a, _ := s.Pop()
+			s.Push(a * b)
+		case "/":
+			b, _ := s.Pop()
+			a, _ := s.Pop()
+			s.Push(b / a)
+		default:
+			num, _ := strconv.Atoi(t)
+			s.Push(num)
+		}
+	}
+
+	res, _ := s.Pop()
+	return res
+
 }
 
 type MinStack struct {

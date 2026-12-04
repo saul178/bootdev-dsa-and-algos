@@ -124,3 +124,11 @@ class TestPractice:
         for op, arg in zip(ops, args):
             results.append(getattr(ms, op)(*arg))
         assert results == expected
+    
+    evalRPN_case = [
+        (["1","2","+", "3", "*", "4", "-"], 5),
+    ]
+
+    @pytest.mark.parametrize(("input", "expected"), evalRPN_case)
+    def test_evalRPN(self, problems, input, expected):
+        assert problems.evalRPN(input) == expected

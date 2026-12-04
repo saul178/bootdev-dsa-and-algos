@@ -153,3 +153,32 @@ func TestMinStack(t *testing.T) {
 		})
 	}
 }
+
+func TestEvalRPN(t *testing.T) {
+	testCase := []struct {
+		name     string
+		input    []string
+		expected int
+	}{
+		{
+			name: "normal RPN ops",
+			input:    []string{"1", "2", "+", "3", "*", "4", "-"},
+			expected: 5,
+		},
+		{
+			name: "division ops",
+			input:    []string{"4", "13", "5", "/", "+"},
+			expected: 6,
+		},
+	}
+
+	for _, tt := range testCase {
+		t.Run(tt.name, func(t *testing.T) {
+			got := evalRPN(tt.input)
+
+			if got != tt.expected {
+				t.Errorf("%s: got %v, wanted %v", tt.name, got, tt.expected)
+			}
+		})
+	}
+}

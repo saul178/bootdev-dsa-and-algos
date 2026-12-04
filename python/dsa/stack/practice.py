@@ -82,4 +82,21 @@ class PracticeProblems:
         return stack.size() == 0
 
     def evalRPN(self, tokens: List[str]) -> int:
-        return 0
+        s = Stack()
+
+        for t in tokens:
+            if t == '+':
+                s.push(s.pop() + s.pop())
+            elif t == '-':
+                b = s.pop()
+                a = s.pop()
+                s.push(a - b)
+            elif t == '*':
+                s.push(s.pop() * s.pop())
+            elif t == '/':
+                b = s.pop()
+                a = s.pop()
+                s.push(b / a)
+            else:
+                s.push(int(t))
+        return s.pop()
