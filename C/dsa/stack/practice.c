@@ -1,8 +1,11 @@
 // i dont know how to make stuff generic in C lol
+#include "min_stack.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#define MAX_SIZE 30000
+
 bool is_valid(char *s) {
   size_t s_len = strlen(s);
   char *char_stack = malloc(sizeof(s_len));
@@ -31,4 +34,67 @@ bool is_valid(char *s) {
 
   free(char_stack);
   return top < 0;
+}
+
+struct MinStack {
+  int *min_stack;
+  int *stack;
+  size_t stack_len;
+  size_t stack_min_len;
+};
+
+MinStack *minStackCreate() {
+  MinStack *new_min_stack = malloc(sizeof(*new_min_stack));
+  if (!new_min_stack) {
+    return NULL;
+  }
+
+  new_min_stack->stack = malloc(MAX_SIZE * sizeof(*new_min_stack->stack));
+  new_min_stack->min_stack =
+      malloc(MAX_SIZE * sizeof(*new_min_stack->min_stack));
+  if (!new_min_stack->stack || !new_min_stack->min_stack) {
+    free(new_min_stack);
+    return NULL;
+  }
+
+  new_min_stack->stack_len = 0;
+  new_min_stack->stack_min_len = 0;
+  return new_min_stack;
+}
+
+void minStackPush(MinStack *obj, int val) {
+  obj->stack_len++;
+  obj->stack[obj->stack_len - 1] = val;
+
+  if (obj->stack_min_len == 0 ||
+      val <= obj->min_stack[obj->stack_min_len - 1]) {
+    obj->stack_min_len++;
+    obj->min_stack[obj->stack_min_len - 1] = val;
+  }
+}
+
+void minStackPop(MinStack *obj) {
+  int popped_stack = obj->stack[obj->stack_len - 1];
+  int popped_min_stack = obj->min_stack[obj->stack_min_len - 1];
+  obj->stack_len--;
+
+  if (popped_stack == popped_min_stack) {
+    obj->stack_min_len--;
+  }
+}
+
+int minStackTop(MinStack *obj) { return obj->stack[obj->stack_len - 1]; }
+
+int minStackGetMin(MinStack *obj) {
+  return obj->min_stack[obj->stack_min_len - 1];
+}
+
+void minStackFree(MinStack *obj) {
+  if (!obj) {
+    return;
+  }
+
+  free(obj->stack);
+  free(obj->min_stack);
+  free(obj);
 }
