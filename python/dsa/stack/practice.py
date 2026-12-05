@@ -107,20 +107,19 @@ class PracticeProblems:
         stack = []
 
         for i, t in enumerate(temparatures):
-            print(f"\nindex:{i} temps: {t}")
-            time.sleep(3)
             while stack and temparatures[stack[-1]] < t:
-                print(f"comparing: {temparatures[stack[-1]]} < {t}")
-                time.sleep(3)
                 j = stack.pop()
-                print(f"popped index: {j}")
-                time.sleep(3)
                 result[j] = i - j
-                print(f"storing the diff: {i} - {j} -> {result}")
-                time.sleep(3)
             stack.append(i)
-            print(f"stack[index]: {stack}")
-            time.sleep(3)
-        print(f"results: {result}")
-        time.sleep(3)
         return result
+
+    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:
+        pairs = [[p, s] for p, s in zip(position, speed)]
+        stack = []
+
+        for p, s in sorted(pairs)[::-1]:
+            stack.append((target - p) / s)
+            if len(stack) > 1 and stack[-1] <= stack[-2]:
+                stack.pop()
+
+        return len(stack)
