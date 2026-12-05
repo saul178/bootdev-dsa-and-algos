@@ -124,11 +124,20 @@ class TestPractice:
         for op, arg in zip(ops, args):
             results.append(getattr(ms, op)(*arg))
         assert results == expected
-    
+
     evalRPN_case = [
-        (["1","2","+", "3", "*", "4", "-"], 5),
+        (["1", "2", "+", "3", "*", "4", "-"], 5),
     ]
 
     @pytest.mark.parametrize(("input", "expected"), evalRPN_case)
     def test_evalRPN(self, problems, input, expected):
         assert problems.evalRPN(input) == expected
+
+    daily_temps_test_case = [
+        ([30, 38, 30, 36, 35, 40, 28], [1, 4, 1, 2, 1, 0, 0]),
+        ([22, 21, 20], [0, 0, 0]),
+    ]
+
+    @pytest.mark.parametrize(("input", "expected"), daily_temps_test_case)
+    def test_daily_temperatures(self, problems, input, expected):
+        assert problems.dailyTemperatures(input) == expected

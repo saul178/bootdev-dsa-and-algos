@@ -9,6 +9,7 @@ https://neetcode.io/problems/largest-rectangle-in-histogram/question?list=neetco
 """
 
 from stack import Stack
+import time
 from typing import Any, List
 
 
@@ -85,18 +86,41 @@ class PracticeProblems:
         s = Stack()
 
         for t in tokens:
-            if t == '+':
+            if t == "+":
                 s.push(s.pop() + s.pop())
-            elif t == '-':
+            elif t == "-":
                 b = s.pop()
                 a = s.pop()
                 s.push(a - b)
-            elif t == '*':
+            elif t == "*":
                 s.push(s.pop() * s.pop())
-            elif t == '/':
+            elif t == "/":
                 b = s.pop()
                 a = s.pop()
                 s.push(b / a)
             else:
                 s.push(int(t))
         return s.pop()
+
+    def dailyTemperatures(self, temparatures: List[int]) -> List[int]:
+        result = [0] * len(temparatures)
+        stack = []
+
+        for i, t in enumerate(temparatures):
+            print(f"\nindex:{i} temps: {t}")
+            time.sleep(3)
+            while stack and temparatures[stack[-1]] < t:
+                print(f"comparing: {temparatures[stack[-1]]} < {t}")
+                time.sleep(3)
+                j = stack.pop()
+                print(f"popped index: {j}")
+                time.sleep(3)
+                result[j] = i - j
+                print(f"storing the diff: {i} - {j} -> {result}")
+                time.sleep(3)
+            stack.append(i)
+            print(f"stack[index]: {stack}")
+            time.sleep(3)
+        print(f"results: {result}")
+        time.sleep(3)
+        return result

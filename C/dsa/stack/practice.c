@@ -98,3 +98,63 @@ void minStackFree(MinStack *obj) {
   free(obj->min_stack);
   free(obj);
 }
+
+int evalRPN(char **tokens, int tokensSize) {
+  int stack[tokensSize];
+  int top = -1;
+
+  for (size_t i = 0; i < tokensSize; ++i) {
+    if (strcmp(tokens[i], "+") == 0) {
+      stack[top - 1] = stack[top - 1] + stack[top];
+      top--;
+    } else if (strcmp(tokens[i], "-") == 0) {
+      stack[top - 1] = stack[top - 1] - stack[top];
+      top--;
+
+    } else if (strcmp(tokens[i], "*") == 0) {
+      stack[top - 1] = stack[top - 1] * stack[top];
+      top--;
+
+    } else if (strcmp(tokens[i], "/") == 0) {
+      stack[top - 1] = stack[top - 1] / stack[top];
+      top--;
+    } else {
+      top++;
+      stack[top] = atoi(tokens[i]);
+    }
+  }
+
+  return stack[0];
+}
+
+int *dailyTemperatures(int *temperatures, int temperaturesSize,
+                       int *returnSize) {
+  *returnSize = temperaturesSize;
+
+  int *result = calloc(temperaturesSize, sizeof(*returnSize));
+  if (!result) {
+    free(result);
+    *returnSize = 0;
+    return NULL;
+  }
+
+  for (size_t i = 0; i < temperaturesSize; ++i) {
+    result[i] = 0;
+  }
+
+  int stack[temperaturesSize];
+  int top = -1;
+
+  for (size_t i = 0; i < temperaturesSize; ++i) {
+    while (top >= 0 && temperatures[i] > temperatures[stack[top]]) {
+      size_t j = stack[top];
+      top--;
+      result[j] = i - j;
+    }
+
+    top++;
+    stack[top] = i;
+  }
+
+  return result;
+}
