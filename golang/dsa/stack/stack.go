@@ -15,7 +15,7 @@ type Stack[T any] struct {
 }
 
 func NewStack[T any]() *Stack[T] {
-	return &Stack[T]{items: []T{}}
+	return &Stack[T]{items: make([]T, 0)}
 }
 
 func (s *Stack[T]) Size() int {

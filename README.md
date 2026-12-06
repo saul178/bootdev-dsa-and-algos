@@ -8,7 +8,7 @@
 - [x] Exponential Time
 - [x] DSA Intro
 - [x] Stacks
-- [ ] Queues
+- [x] Queues
 - [ ] Linked Lists
 - [ ] Binary Trees
 - [ ] Red Black Trees

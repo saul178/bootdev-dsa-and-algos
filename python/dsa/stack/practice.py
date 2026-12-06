@@ -9,7 +9,6 @@ https://neetcode.io/problems/largest-rectangle-in-histogram/question?list=neetco
 """
 
 from stack import Stack
-import time
 from typing import Any, List
 
 
