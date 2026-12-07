@@ -110,3 +110,19 @@ func (ms *MinStack) Top() int {
 func (ms *MinStack) GetMin() int {
 	return ms.minStack[len(ms.minStack)-1]
 }
+
+func dailyTemperatures(temperatures []int) []int {
+	result := make([]int, len(temperatures))
+	stack := NewStack[int]()
+
+	for i, t := range temperatures {
+		idx, _ := stack.Peek()
+		for !stack.IsEmpty() && temperatures[idx] > t {
+			j, _ := stack.Pop()
+			result[j] = i - j
+		}
+		stack.Push(i)
+	}
+
+	return result
+}
