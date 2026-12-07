@@ -2,6 +2,7 @@ package stack
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -178,6 +179,35 @@ func TestEvalRPN(t *testing.T) {
 
 			if got != tt.expected {
 				t.Errorf("%s: got %v, wanted %v", tt.name, got, tt.expected)
+			}
+		})
+	}
+}
+
+func TestDailyTemperatures(t *testing.T) {
+	testCases := []struct {
+		name     string
+		input    []int
+		expected []int
+	}{
+		{
+			name:     "simple case",
+			input:    []int{30, 38, 30, 36, 35, 40, 28},
+			expected: []int{1, 4, 1, 2, 1, 0, 0},
+		},
+		{
+			name:     "all zero's",
+			input:    []int{22, 21, 20},
+			expected: []int{0, 0, 0},
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			got := dailyTemperatures(tt.input)
+
+			if !slices.Equal(got, tt.expected) {
+				t.Errorf("%s FAILED: got %v, wanted %v", tt.name, got, tt.expected)
 			}
 		})
 	}
