@@ -4,20 +4,6 @@ import (
 	"strconv"
 )
 
-func dailyTemperatures(temperatures []int) []int {
-	result := make([]int, len(temperatures))
-	stack := NewStack[int]()
-
-	for i, t := range temperatures {
-		for index, _ := stack.Pop(); !stack.IsEmpty() && temperatures[index] < t; {
-			j, _ := stack.Pop()
-			result[j] = i - j
-		}
-		stack.Push(i)
-	}
-	return result
-}
-
 func isValid(s string) bool {
 	stack := NewStack[rune]()
 
