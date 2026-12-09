@@ -5,8 +5,7 @@ import (
 	"sync"
 )
 
-// TODO: implement a queue ring buffer, generic and add thread safety
-var ErrCapacityMustBeGreaterThanZero error = errors.New("capacity must be > 0")
+var ErrCapacityMustBeGreaterThanZero = errors.New("capacity must be > 0")
 
 type queue[T any] struct {
 	ring      []T
@@ -20,14 +19,14 @@ type queue[T any] struct {
 	// (tail + 1) % len(ring) <- adjust the tail pointer when enqueuing
 }
 
-func NewQueue[T any](initialCapacity int, overwrite bool) (*queue[T], error) {
-	if initialCapacity <= 0 {
+func NewQueue[T any](cap int, overwrite bool) (*queue[T], error) {
+	if cap <= 0 {
 		return nil, ErrCapacityMustBeGreaterThanZero
 	}
 
 	return &queue[T]{
-		ring:      make([]T, initialCapacity),
-		capacity:  initialCapacity,
+		ring:      make([]T, cap),
+		capacity:  cap,
 		head:      0,
 		tail:      0,
 		len:       0,
@@ -60,7 +59,7 @@ func (q *queue[T]) dequeue() (T, bool) {
 	defer q.mu.Unlock()
 
 	var zero T
-	if q.len <= 0 {
+	if q.len == 0 {
 		return zero, false
 	}
 
@@ -77,7 +76,7 @@ func (q *queue[T]) peek() (T, bool) {
 	defer q.mu.Unlock()
 
 	var zero T
-	if q.len <= 0 {
+	if q.len == 0 {
 		return zero, false
 	}
 
