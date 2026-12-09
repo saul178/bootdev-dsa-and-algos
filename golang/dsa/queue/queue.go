@@ -55,14 +55,34 @@ func (q *queue[T]) enqueue(item T) bool {
 
 }
 
-func (q *queue[T]) dequeue() T {
+func (q *queue[T]) dequeue() (T, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
 	var zero T
-	return zero
+	if q.len <= 0 {
+		return zero, false
+	}
+
+	val := q.ring[q.head]
+	q.ring[q.head] = zero
+	q.head = (q.head + 1) % q.capacity
+	q.len--
+	return val, true
+
 }
 
-func (q *queue[T]) peek() T {
+func (q *queue[T]) peek() (T, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
 	var zero T
-	return zero
+	if q.len <= 0 {
+		return zero, false
+	}
+
+	return q.ring[q.head], true
+
 }
 
 func (q *queue[T]) size() int {
