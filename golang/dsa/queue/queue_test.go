@@ -13,7 +13,8 @@ type op int
 const (
 	ENQUEUE op = iota
 	DEQUEUE
-	PEEK
+	FRONT
+	REAR
 	SIZE
 	SNAPSHOT
 )
@@ -49,8 +50,11 @@ func runOps[T any](q *queue[T], operations []op, args [][]T) []any {
 		case DEQUEUE:
 			v, ok := q.dequeue()
 			got = append(got, retVal[T]{v, ok})
-		case PEEK:
-			v, ok := q.peek()
+		case FRONT:
+			v, ok := q.getFront()
+			got = append(got, retVal[T]{v, ok})
+		case REAR:
+			v, ok := q.getRear()
 			got = append(got, retVal[T]{v, ok})
 		case SIZE:
 			v := q.size()
@@ -123,7 +127,7 @@ func TestQueueBehavior(t *testing.T) {
 			name:       "dequeu and peek on empty returns false",
 			capacity:   2,
 			overwrite:  false,
-			operations: []op{SIZE, DEQUEUE, PEEK, ENQUEUE, SIZE, DEQUEUE, PEEK},
+			operations: []op{SIZE, DEQUEUE, FRONT, ENQUEUE, SIZE, DEQUEUE, FRONT},
 			args:       [][]int{{}, {}, {}, {2}, {}, {}, {}},
 			expectedOps: []any{
 				0, retVal[int]{0, false}, retVal[int]{0, false}, true, 1,
@@ -134,7 +138,7 @@ func TestQueueBehavior(t *testing.T) {
 			name:       "peek doesnt mutate value",
 			capacity:   3,
 			overwrite:  false,
-			operations: []op{ENQUEUE, ENQUEUE, PEEK, ENQUEUE, PEEK, DEQUEUE, PEEK},
+			operations: []op{ENQUEUE, ENQUEUE, FRONT, ENQUEUE, FRONT, DEQUEUE, FRONT},
 			args:       [][]int{{2}, {3}, {}, {20}, {}, {}, {}},
 			expectedOps: []any{
 				true, true, retVal[int]{2, true}, true, retVal[int]{2, true}, retVal[int]{2, true},
@@ -149,9 +153,9 @@ func TestQueueBehavior(t *testing.T) {
 			capacity:  4,
 			overwrite: false,
 			operations: []op{
-				ENQUEUE, ENQUEUE, SNAPSHOT, ENQUEUE, SIZE, SNAPSHOT, PEEK, DEQUEUE, DEQUEUE, SIZE, SNAPSHOT,
-				PEEK, ENQUEUE, DEQUEUE,
-				SIZE, PEEK, SNAPSHOT,
+				ENQUEUE, ENQUEUE, SNAPSHOT, ENQUEUE, SIZE, SNAPSHOT, FRONT, DEQUEUE, DEQUEUE, SIZE, SNAPSHOT,
+				FRONT, ENQUEUE, DEQUEUE,
+				SIZE, FRONT, SNAPSHOT,
 			},
 			args: [][]string{
 				{"Hello"}, {", world"}, {}, {"!"},
@@ -241,7 +245,7 @@ func TestQueueConcurrent(t *testing.T) {
 			defer wg.Done()
 			<-start
 			for i := range opsPerG {
-				switch (g + i) % 4 {
+				switch (g + i) % 5 {
 				case 0:
 					if q.enqueue(i) {
 						enqueues.Add(1)
@@ -255,9 +259,12 @@ func TestQueueConcurrent(t *testing.T) {
 						emptyDequeues.Add(1)
 					}
 				case 2:
-					q.peek()
+					q.getFront()
 				case 3:
 					q.size()
+
+				case 4:
+					q.getRear()
 				}
 			}
 		}(g)

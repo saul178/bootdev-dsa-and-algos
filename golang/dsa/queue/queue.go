@@ -71,7 +71,7 @@ func (q *queue[T]) dequeue() (T, bool) {
 
 }
 
-func (q *queue[T]) peek() (T, bool) {
+func (q *queue[T]) getFront() (T, bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
@@ -82,6 +82,18 @@ func (q *queue[T]) peek() (T, bool) {
 
 	return q.ring[q.head], true
 
+}
+
+func (q *queue[T]) getRear() (T, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	var zero T
+	if q.len == 0 {
+		return zero, false
+	}
+
+	return q.ring[(q.tail-1+q.capacity)%q.capacity], true
 }
 
 func (q *queue[T]) size() int {
