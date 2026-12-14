@@ -9,7 +9,7 @@
 - [x] DSA Intro
 - [x] Stacks
 - [x] Queues
-- [ ] Linked Lists
+- [x] Linked Lists
 - [ ] Binary Trees
 - [ ] Red Black Trees
 - [ ] HashMaps
