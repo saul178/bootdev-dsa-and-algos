@@ -11,5 +11,6 @@ void free_linked_list(LinkedList *ll);
 void insert_head(Node *node);
 void insert_tail(Node *node);
 Node *remove_from_head(LinkedList *ll);
+Node *remove_from_tail(LinkedList *ll);
 
 #endif
