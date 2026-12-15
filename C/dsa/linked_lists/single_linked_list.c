@@ -1,5 +1,6 @@
 #include "single_linked_list.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 struct Node;
@@ -96,11 +97,22 @@ Node *remove_from_tail(LinkedList *ll) {}
 Node *remove_at_index(LinkedList *ll, size_t index) {}
 
 // list info
-size_t list_size(const LinkedList *ll) {}
+size_t list_size(const LinkedList *ll) { return ll->size; }
 
-bool is_list_empty(const LinkedList *ll) {}
+bool is_list_empty(const LinkedList *ll) { return ll->size == 0; }
 
-void print_list(const LinkedList *ll) {}
+void print_list(const LinkedList *ll) {
+  if (ll->head == NULL) {
+    return;
+  }
+
+  Node *current = ll->head;
+  while (current != NULL) {
+    printf("(%d)->", current->data);
+    current = current->next;
+  }
+  printf("NULL\n");
+}
 
 // practice problems
 void reverse_list(LinkedList *ll) {}
