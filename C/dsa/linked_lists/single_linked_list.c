@@ -59,6 +59,7 @@ bool insert_head(LinkedList *ll, int data) {
   if (ll->head == NULL) {
     ll->head = new_head;
     ll->tail = new_head;
+    ll->size++;
     return true;
   }
 
@@ -77,6 +78,7 @@ bool insert_tail(LinkedList *ll, int data) {
   if (ll->head == NULL) {
     ll->head = new_tail;
     ll->tail = new_tail;
+    ll->size++;
     return true;
   }
 
@@ -90,11 +92,32 @@ bool insert_tail(LinkedList *ll, int data) {
 bool insert_at_index(LinkedList *ll, size_t index, int data) {}
 
 // remove operations
-Node *remove_from_head(LinkedList *ll) {}
+bool remove_from_head(LinkedList *ll, Node *out) {
+  if (ll == NULL || out == NULL || ll->head == NULL) {
+    return false;
+  }
 
-Node *remove_from_tail(LinkedList *ll) {}
+  Node *old_head = ll->head;
+  *out = *old_head;
+  out->next = NULL;
 
-Node *remove_at_index(LinkedList *ll, size_t index) {}
+  if (ll->head == ll->tail) {
+    ll->head = NULL;
+    ll->tail = NULL;
+    free_node(old_head);
+    ll->size--;
+    return true;
+  }
+
+  ll->head = old_head->next;
+  free_node(old_head);
+  ll->size--;
+  return true;
+}
+
+bool remove_from_tail(LinkedList *ll, Node *out) {}
+
+bool remove_at_index(LinkedList *ll, size_t index, Node *out) {}
 
 // list info
 size_t list_size(const LinkedList *ll) { return ll->size; }
@@ -103,15 +126,16 @@ bool is_list_empty(const LinkedList *ll) { return ll->size == 0; }
 
 void print_list(const LinkedList *ll) {
   if (ll->head == NULL) {
+    printf("NULL");
     return;
   }
 
-  Node *current = ll->head;
+  const Node *current = ll->head;
   while (current != NULL) {
-    printf("(%d)->", current->data);
+    printf("(%d|%p)%s", current->data, current->next,
+           current->next != NULL ? " -> " : "\n");
     current = current->next;
   }
-  printf("NULL\n");
 }
 
 // practice problems

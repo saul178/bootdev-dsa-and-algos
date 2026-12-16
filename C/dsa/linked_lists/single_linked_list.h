@@ -28,9 +28,9 @@ bool insert_tail(LinkedList *ll, int data);
 bool insert_at_index(LinkedList *ll, size_t index, int data);
 
 // remove operations
-Node *remove_from_head(LinkedList *ll);
-Node *remove_from_tail(LinkedList *ll);
-Node *remove_at_index(LinkedList *ll, size_t index);
+bool remove_from_head(LinkedList *ll, Node *out);
+bool remove_from_tail(LinkedList *ll, Node *out);
+bool remove_at_index(LinkedList *ll, size_t index, Node *out);
 
 // list info
 size_t list_size(const LinkedList *ll);

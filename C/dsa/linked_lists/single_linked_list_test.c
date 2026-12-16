@@ -99,7 +99,49 @@ static void test_insert_tail(void) {
   assert(current == NULL);
   assert(last == ll->tail);
   assert(last->data == 69);
+  print_list(ll);
 
+  free_linked_list(ll);
+}
+
+static void test_removal_at_head(void) {
+  LinkedList *ll = create_new_linked_list();
+  assert(ll != NULL);
+
+  int expected[] = {420, 67, 69, 10};
+  size_t len = sizeof(expected) / sizeof(expected[0]);
+  for (size_t i = 0; i < len; ++i) {
+    assert(insert_head(ll, expected[i]));
+  }
+
+  Node out;
+  assert(insert_head(ll, 42));
+  assert(ll->size == len + 1);
+  assert(remove_from_head(ll, &out));
+  assert(ll->size == len);
+  assert(out.data == 42 && out.next == NULL);
+
+  Node *current = ll->head;
+  for (size_t i = len; i-- > 0;) {
+    assert(current != NULL);
+    assert(current->data == expected[i]);
+    current = current->next;
+  }
+  assert(current == NULL);
+  free_linked_list(ll);
+}
+
+static void test_removal_of_only_element(void) {
+  LinkedList *ll = create_new_linked_list();
+  assert(ll != NULL);
+  assert(insert_tail(ll, 69));
+
+  Node out;
+  assert(remove_from_head(ll, &out));
+  assert(out.data == 69 && out.next == NULL);
+  assert(ll->head == NULL && ll->tail == NULL && ll->size == 0);
+
+  assert(!remove_from_head(ll, &out));
   free_linked_list(ll);
 }
 
@@ -108,6 +150,8 @@ int main(void) {
   test_create_new_linked_list();
   test_insert_head();
   test_insert_tail();
+  test_removal_at_head();
+  test_removal_of_only_element();
   puts("tests passed.");
 
   return 0;
