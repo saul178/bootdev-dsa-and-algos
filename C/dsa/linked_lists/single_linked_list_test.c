@@ -139,6 +139,7 @@ static void test_removal_of_only_element(void) {
   assert(remove_from_head(ll, &out));
   assert(out.data == 69 && out.next == NULL);
   assert(ll->head == NULL && ll->tail == NULL && ll->size == 0);
+  assert(is_list_empty(ll));
   // assert that we return false on NULL and NULL
   assert(!remove_from_head(ll, &out));
 
@@ -146,6 +147,7 @@ static void test_removal_of_only_element(void) {
   assert(remove_from_tail(ll, &out));
   assert(out.data == 420 && out.next == NULL);
   assert(ll->head == NULL && ll->tail == NULL && ll->size == 0);
+  assert(is_list_empty(ll));
   assert(!remove_from_tail(ll, &out));
 
   free_linked_list(ll);
