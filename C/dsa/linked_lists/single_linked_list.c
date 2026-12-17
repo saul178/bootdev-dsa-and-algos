@@ -115,11 +115,38 @@ bool remove_from_head(LinkedList *ll, Node *out) {
   return true;
 }
 
-bool remove_from_tail(LinkedList *ll, Node *out) {}
+bool remove_from_tail(LinkedList *ll, Node *out) {
+  if (ll == NULL || out == NULL || ll->head == NULL) {
+    return false;
+  }
 
-bool remove_at_index(LinkedList *ll, size_t index, Node *out) {}
+  Node *old_tail = ll->tail;
+  *out = *old_tail;
+  out->next = NULL;
+
+  if (ll->head == ll->tail) {
+    ll->head = NULL;
+    ll->tail = NULL;
+    free_node(old_tail);
+    ll->size--;
+    return true;
+  }
+
+  Node *current = ll->head;
+  while (current->next != old_tail) {
+    current = current->next;
+  }
+
+  ll->tail = current;
+  current->next = NULL;
+  free_node(old_tail);
+  ll->size--;
+  return true;
+}
 
 // list info
+bool remove_at_index(LinkedList *ll, size_t index, Node *out) {}
+
 size_t list_size(const LinkedList *ll) { return ll->size; }
 
 bool is_list_empty(const LinkedList *ll) { return ll->size == 0; }
